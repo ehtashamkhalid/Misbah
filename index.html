@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="shared/splash.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spark Konnect</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#101849">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Spark Konnect">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+#sExtra textarea,#sExtra select{width:100%;padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:12px;font:inherit;background:#fff}
+#sExtra .f{display:block}
+
+:root{
+  --bg-gradient:linear-gradient(135deg,#fcfcfd 0%,#f1f5f9 100%);
+  --blob-1-color:radial-gradient(circle,rgba(249,115,22,.18) 0%,rgba(249,115,22,0) 70%);
+  --blob-2-color:radial-gradient(circle,rgba(251,146,60,.12) 0%,rgba(251,146,60,0) 70%);
+  --card-bg:rgba(255,255,255,.75);
+  --card-border:rgba(249,115,22,.15);
+  --text-main:#1e293b;--text-accent:#ea580c;--text-muted:#475569;--svg-accent:#f97316;
+  --toggle-btn-bg:#1e293b;--toggle-btn-txt:#fff;
+}
+[data-theme="deep-blue"]{
+  --bg-gradient:linear-gradient(135deg,#f8fafc 0%,#e2e8f0 100%);
+  --blob-1-color:radial-gradient(circle,rgba(29,78,216,.15) 0%,rgba(29,78,216,0) 70%);
+  --blob-2-color:radial-gradient(circle,rgba(30,64,175,.1) 0%,rgba(30,64,175,0) 70%);
+  --card-bg:rgba(255,255,255,.8);
+  --card-border:rgba(29,78,216,.15);
+  --text-main:#0f172a;--text-accent:#1d4ed8;--text-muted:#334155;--svg-accent:#1e40af;
+  --toggle-btn-bg:#ea580c;--toggle-btn-txt:#fff;
+}
+*{box-sizing:border-box;margin:0;padding:0;transition:background .4s ease,color .4s ease,border .4s ease,box-shadow .4s ease,transform .2s ease}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg-gradient);color:var(--text-main);min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;padding:24px}
+@keyframes ambientFluid{0%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,-40px) scale(1.08)}100%{transform:translate(0,0) scale(1)}}
+.liquid-blob{position:absolute;border-radius:50%;pointer-events:none;z-index:0;filter:blur(50px)}
+.blob-alpha{top:-10%;left:-10%;width:55vw;height:55vw;background:var(--blob-1-color);animation:ambientFluid 15s infinite ease-in-out}
+.blob-beta{bottom:-15%;right:-10%;width:60vw;height:60vw;background:var(--blob-2-color);animation:ambientFluid 20s infinite ease-in-out reverse}
+.wrapper{position:relative;z-index:10;width:100%;max-width:960px}
+.interface-panel{background:var(--card-bg);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--card-border);border-radius:36px;padding:64px 56px;box-shadow:0 30px 70px rgba(15,23,42,.06);text-align:left}
+.vector-container{display:inline-flex;align-items:center;justify-content:center;height:72px;width:72px;border-radius:22px;background:rgba(255,255,255,.9);box-shadow:0 8px 20px rgba(0,0,0,.04);margin-bottom:32px}
+.vector-icon{width:38px;height:38px;fill:none;stroke:var(--svg-accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.brand-headline{font-size:clamp(3.4rem,10vw,7rem);font-weight:900;letter-spacing:-2px;line-height:1;margin-bottom:24px}
+.brand-headline span{color:var(--text-accent)}
+.asymmetric-divider{width:70px;height:5px;background:var(--text-accent);border-radius:3px;margin-bottom:30px}
+.editorial-subtext{font-size:clamp(1.3rem,3.4vw,2rem);color:var(--text-muted);line-height:1.5;margin-bottom:8px}
+.emphasis-text{font-weight:700;color:var(--text-main);display:block;margin-top:6px}
+.cta{margin-top:40px;background:var(--text-accent);color:#fff;border:none;padding:20px 44px;border-radius:60px;font-size:clamp(1.1rem,2.5vw,1.4rem);font-weight:700;cursor:pointer;box-shadow:0 10px 28px rgba(234,88,12,.3)}
+[data-theme="deep-blue"] .cta{box-shadow:0 10px 28px rgba(29,78,216,.3)}
+.cta:hover{transform:translateY(-3px)}
+.theme-controller{position:absolute;top:-70px;right:10px;z-index:20}
+.toggle-action-btn{background:var(--toggle-btn-bg);color:var(--toggle-btn-txt);border:none;padding:10px 20px;border-radius:50px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.screen{display:none}
+.screen.active{display:block;animation:fadeIn .5s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.role-title{font-size:clamp(2.4rem,7vw,4.5rem);font-weight:900;letter-spacing:-1.5px;line-height:1.05;margin-bottom:12px}
+.role-title span{color:var(--text-accent)}
+.role-sub{font-size:clamp(1.2rem,3vw,1.7rem);color:var(--text-muted);margin-bottom:36px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.role-card{background:rgba(255,255,255,.9);border:2px solid var(--card-border);border-radius:28px;padding:40px 24px;cursor:pointer;text-align:center;font-size:clamp(1.4rem,3.5vw,2rem);font-weight:800;color:var(--text-main)}
+.role-svg{display:block;width:72px;height:72px;margin:0 auto 14px;fill:none;stroke:var(--svg-accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.role-card:hover{transform:translateY(-6px);border-color:var(--text-accent);box-shadow:0 18px 40px rgba(0,0,0,.08)}
+@media(max-width:560px){.roles{grid-template-columns:1fr}.interface-panel{padding:40px 28px}}
+.loader{text-align:center}
+.spark-wrap{width:clamp(160px,30vw,240px);margin:0 auto 20px}
+.spark-wrap svg{width:100%;height:auto;overflow:visible}
+.bolt-ghost{fill:none;stroke:var(--svg-accent);stroke-opacity:.18;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+.bolt-trail{fill:none;stroke:var(--svg-accent);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:14 60;animation:trail 2s linear infinite;filter:drop-shadow(0 0 3px var(--svg-accent))}
+@keyframes trail{to{stroke-dashoffset:-148}}
+.dot{fill:var(--text-accent);filter:drop-shadow(0 0 6px var(--svg-accent))}
+.soon{font-size:clamp(3.2rem,12vw,8rem);font-weight:900;letter-spacing:-2px;line-height:1;margin-top:8px}
+.soon span{color:var(--text-accent)}
+.soon-sub{font-size:clamp(1.1rem,2.8vw,1.6rem);color:var(--text-muted);margin-top:18px}
+.back{margin-top:28px;background:none;border:2px solid var(--card-border);color:var(--text-main);padding:12px 28px;border-radius:50px;font-size:1rem;font-weight:600;cursor:pointer}
+.back:hover{border-color:var(--text-accent)}
+
+:root{--grad-a:#fb923c;--grad-b:#ea580c}
+[data-theme="deep-blue"]{--grad-a:#60a5fa;--grad-b:#1d4ed8}
+.spark-stage{width:clamp(220px,40vw,340px);margin:0 auto 10px}
+.spark-stage svg{width:100%;height:auto;overflow:visible}
+.glow{animation:glowPulse 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes glowPulse{0%,100%{transform:scale(.85);opacity:.6}50%{transform:scale(1.1);opacity:1}}
+.ring{fill:none;stroke:var(--svg-accent);stroke-opacity:.35;stroke-width:1.2;transform-box:fill-box;transform-origin:center}
+.r1{stroke-dasharray:3 9;animation:spin 18s linear infinite}
+.r2{stroke-dasharray:30 14;stroke-opacity:.25;animation:spin 12s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pt{fill:var(--grad-a);opacity:0;animation:rise 3s ease-in infinite}
+@keyframes rise{0%{transform:translateY(0) scale(.5);opacity:0}25%{opacity:.9}100%{transform:translateY(-60px) scale(1.2);opacity:0}}
+.bolt-fill{fill:url(#boltGrad);fill-opacity:.12;animation:fillPulse 2.2s ease-in-out infinite}
+@keyframes fillPulse{0%,100%{fill-opacity:.08}50%{fill-opacity:.3}}
+.bolt-ghost2{fill:none;stroke:var(--svg-accent);stroke-opacity:.25;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.bolt-trail2{fill:none;stroke:url(#boltGrad);stroke-width:6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:55 190;animation:trail2 2.2s linear infinite;filter:drop-shadow(0 0 6px var(--svg-accent))}
+@keyframes trail2{to{stroke-dashoffset:-245}}
+.dot2{fill:#fff;stroke:var(--grad-b);stroke-width:.5;filter:drop-shadow(0 0 4px var(--grad-a)) drop-shadow(0 0 10px var(--grad-b))}
+.dot2.tail{fill:var(--grad-a);stroke:none;opacity:.6}
+.soon span{background:linear-gradient(90deg,var(--grad-b),var(--grad-a),var(--grad-b));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 3s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.bar{width:min(320px,70%);height:8px;border-radius:8px;background:rgba(0,0,0,.06);margin:26px auto 0;overflow:hidden}
+.bar i{display:block;height:100%;width:40%;border-radius:8px;background:linear-gradient(90deg,var(--grad-a),var(--grad-b));animation:slide 1.6s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+.dots u{text-decoration:none;animation:blink 1.2s infinite;opacity:.2}
+.dots u:nth-child(2){animation-delay:.2s}.dots u:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,100%{opacity:.2}50%{opacity:1}}
+.soon-sub{margin-top:16px}
+
+.interface-panel{position:relative;overflow:hidden}
+.floaters{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.floater{position:absolute;bottom:-40px;fill:none;stroke:var(--svg-accent);stroke-width:1.6;stroke-linejoin:round;opacity:0;animation:floatUp 14s linear infinite}
+@keyframes floatUp{0%{transform:translateY(0) rotate(-10deg);opacity:0}15%{opacity:.35}85%{opacity:.25}100%{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+#screen-home>*,#screen-role>*{animation:up .7s cubic-bezier(.2,.8,.2,1) both}
+#screen-home>*:nth-child(2){animation-delay:.05s}#screen-home>*:nth-child(3){animation-delay:.15s}#screen-home>*:nth-child(4){animation-delay:.25s}#screen-home>*:nth-child(5){animation-delay:.35s}#screen-home>*:nth-child(6){animation-delay:.45s}#screen-home>*:nth-child(7){animation-delay:.55s}
+#screen-role>*:nth-child(2){animation-delay:.1s}#screen-role>*:nth-child(3){animation-delay:.2s}#screen-role>*:nth-child(4){animation-delay:.3s}#screen-role>*:nth-child(5){animation-delay:.45s}
+@keyframes up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+.net{position:absolute;top:28px;right:28px;width:min(300px,34%);height:auto;z-index:0;animation:none!important}
+.nring{fill:none;stroke:var(--svg-accent);stroke-opacity:.25;stroke-dasharray:4 8;transform-box:fill-box;transform-origin:center;animation:spin 30s linear infinite}
+.nring.n2{stroke-opacity:.2;animation-direction:reverse;animation-duration:22s}
+.nl path{fill:none;stroke:var(--svg-accent);stroke-opacity:.5;stroke-width:1.6;stroke-dasharray:5 6;animation:dash 1.4s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-22}}
+.pdot{fill:var(--grad-a);filter:drop-shadow(0 0 5px var(--grad-b))}
+.nnode circle{fill:#fff;stroke:var(--svg-accent);stroke-width:2;filter:drop-shadow(0 6px 10px rgba(0,0,0,.12))}
+.nnode{animation:bob 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.nnode.d2{animation-delay:-1s}.nnode.d3{animation-delay:-2s}.nnode.d4{animation-delay:-3s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.ni{fill:none;stroke:var(--svg-accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hub{fill:url(#nG);filter:drop-shadow(0 0 14px var(--grad-a));animation:hubPulse 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes hubPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.hubbolt{fill:#fff;stroke:#fff;stroke-width:1;stroke-linejoin:round}
+.interface-panel>section>*:not(.net){position:relative;z-index:2}
+.logo-pulse{position:relative}
+.logo-pulse::after{content:"";position:absolute;inset:-6px;border-radius:26px;border:2px solid var(--svg-accent);opacity:0;animation:ping 2.2s ease-out infinite}
+@keyframes ping{0%{transform:scale(.9);opacity:.7}100%{transform:scale(1.5);opacity:0}}
+.vector-container.small{width:60px;height:60px;margin-bottom:22px}
+.vector-container.small .vector-icon{width:32px;height:32px}
+.vector-icon{animation:zap 2.4s ease-in-out infinite}
+@keyframes zap{0%,100%{transform:scale(1) rotate(0)}8%{transform:scale(1.2) rotate(-6deg)}16%{transform:scale(1) rotate(0)}}
+.grad-text{background:linear-gradient(90deg,var(--grad-b),var(--grad-a),var(--grad-b));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 3.5s linear infinite}
+.asymmetric-divider{position:relative;overflow:hidden;animation:growW .9s .3s both}
+@keyframes growW{from{width:0}to{width:70px}}
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.chips span{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:40px;background:rgba(255,255,255,.9);border:1.5px solid var(--card-border);font-weight:700;font-size:clamp(.95rem,2vw,1.1rem);color:var(--text-main);box-shadow:0 6px 16px rgba(0,0,0,.04)}
+.chips svg{width:22px;height:22px;fill:none;stroke:var(--svg-accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cta{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:14px;background:linear-gradient(135deg,var(--grad-a),var(--grad-b))!important;animation:ctaGlow 2.4s ease-in-out infinite}
+.cta::before{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:sweep 2.8s ease-in-out infinite}
+@keyframes sweep{0%{left:-80%}60%,100%{left:140%}}
+@keyframes ctaGlow{0%,100%{box-shadow:0 10px 28px rgba(234,88,12,.3)}50%{box-shadow:0 14px 44px rgba(234,88,12,.55)}}
+.cta svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;animation:nudge 1.2s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}
+.cta:hover{transform:translateY(-3px) scale(1.04)}
+.role-card{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:6px;padding:40px 24px 34px}
+.role-card b{font-size:clamp(1.6rem,4vw,2.3rem);font-weight:900}
+.role-card small{font-size:clamp(.95rem,2vw,1.1rem);font-weight:500;color:var(--text-muted);line-height:1.4;max-width:240px}
+.role-card::before{content:"";position:absolute;top:0;left:-90%;width:60%;height:100%;background:linear-gradient(100deg,transparent,rgba(249,115,22,.14),transparent);transform:skewX(-20deg);transition:left .7s ease}
+.role-card:hover::before{left:140%}
+.role-card:hover{transform:translateY(-8px) scale(1.03)}
+.role-card:nth-child(1) .role-svg{animation:bobIcon 3.4s ease-in-out infinite}
+.role-card:nth-child(2) .role-svg{animation:bobIcon 3.4s -1.7s ease-in-out infinite}
+@keyframes bobIcon{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+.role-svg{width:88px;height:88px;filter:drop-shadow(0 8px 12px rgba(249,115,22,.25))}
+.go{display:inline-flex;margin-top:14px;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--grad-a),var(--grad-b));align-items:center;justify-content:center;opacity:.9}
+.go svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.role-card:hover .go{transform:translateX(6px)}
+@media(max-width:900px){.net{display:none}}
+
+#strike{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+#strike .bigbolt{position:absolute;left:50%;top:4vh;height:92vh;width:auto;transform:translate(-50%,-115vh);opacity:0;filter:drop-shadow(0 0 22px var(--grad-a)) drop-shadow(0 0 60px var(--grad-b))}
+#strike .flash{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 90%,rgba(255,255,255,.9),var(--blob-flash,rgba(251,146,60,.35)) 40%,transparent 70%)}
+#strike .impact{position:absolute;left:50%;bottom:-2vh;width:min(420px,60vw);transform:translateX(-50%);opacity:0}
+#strike .ir{fill:none;stroke:var(--grad-a);stroke-width:2;transform-box:fill-box;transform-origin:center}
+#strike .rays line{stroke:var(--grad-a);stroke-width:2.4;stroke-linecap:round}
+#strike.play .bigbolt{animation:bigFall 2.8s cubic-bezier(.5,0,.9,.4) forwards}
+#strike.play .flash{animation:flashHit 2.8s ease-out forwards}
+#strike.play .impact{animation:impactShow 1.6s .95s ease-out forwards}
+#strike.play .ir{animation:ringOut 1.4s .95s ease-out forwards}
+#strike.play .i2{animation-delay:1.2s}
+#strike.play .rays{animation:raysOut 1.2s .95s ease-out forwards;transform-origin:center;transform-box:fill-box}
+@keyframes bigFall{
+ 0%{transform:translate(-50%,-115vh);opacity:1}
+ 34%{transform:translate(-50%,0);opacity:1}
+ 40%{opacity:.35}46%{opacity:1}53%{opacity:.4}60%{opacity:1}
+ 100%{transform:translate(-50%,2vh);opacity:0}}
+@keyframes flashHit{0%,32%{opacity:0}35%{opacity:.8}60%{opacity:0}100%{opacity:0}}
+@keyframes impactShow{0%{opacity:1}100%{opacity:0}}
+@keyframes ringOut{0%{transform:scale(.2);opacity:1}100%{transform:scale(3.2);opacity:0}}
+@keyframes raysOut{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.6);opacity:0}}
+[data-theme="deep-blue"]{--blob-flash:rgba(96,165,250,.35)}
+
+/* ===== AUTO-FIT: everything scales from the screen size (--s) ===== */
+:root{--s:min(1dvh,1.6vw)}
+@media(min-width:701px){:root{--s:min(1dvh,1.05vw)}}
+html,body{min-height:100dvh}
+body{display:flex;align-items:normal;justify-content:center;overflow-x:hidden;overflow-y:auto;padding:calc(2*var(--s))}
+.wrapper{margin:auto;max-width:max(320px,min(100%,calc(105*var(--s))))}
+.theme-controller{position:fixed;top:12px;right:12px;left:auto;z-index:50}
+.interface-panel{padding:calc(5*var(--s)) calc(5.5*var(--s));border-radius:calc(3.4*var(--s))}
+.vector-container{width:calc(7.2*var(--s));height:calc(7.2*var(--s));border-radius:calc(2.2*var(--s));margin-bottom:calc(3*var(--s))}
+.vector-icon{width:calc(3.8*var(--s));height:calc(3.8*var(--s))}
+.vector-container.small{width:calc(6*var(--s));height:calc(6*var(--s));margin-bottom:calc(2.2*var(--s))}
+.vector-container.small .vector-icon{width:calc(3.2*var(--s));height:calc(3.2*var(--s))}
+.brand-headline{font-size:min(calc(11*var(--s)),10vw);margin-bottom:calc(2*var(--s))}
+.asymmetric-divider{margin-bottom:calc(2.8*var(--s))}
+.editorial-subtext{font-size:min(calc(2.7*var(--s)),4.8vw);line-height:1.45}
+.chips{gap:calc(1.2*var(--s));margin-top:calc(3*var(--s))}
+.chips span{padding:calc(1.1*var(--s)) calc(1.9*var(--s));font-size:max(.85rem,calc(1.9*var(--s)))}
+.chips svg{width:max(18px,calc(2.2*var(--s)));height:max(18px,calc(2.2*var(--s)))}
+.cta{margin-top:calc(3.5*var(--s));padding:calc(1.9*var(--s)) calc(4.2*var(--s));font-size:max(1rem,calc(2.2*var(--s)))}
+.cta svg{width:max(20px,calc(2.4*var(--s)));height:max(20px,calc(2.4*var(--s)))}
+.net{top:calc(2.5*var(--s));right:calc(2.5*var(--s));width:calc(27*var(--s))}
+.role-title{font-size:min(calc(8*var(--s)),10vw);margin-bottom:calc(1.2*var(--s))}
+.role-sub{font-size:max(1rem,calc(2.5*var(--s)));margin-bottom:calc(3*var(--s))}
+.roles{gap:calc(2*var(--s))}
+.role-card{padding:calc(3*var(--s)) calc(2*var(--s));border-radius:calc(2.8*var(--s))}
+.role-svg{width:max(54px,calc(8*var(--s)));height:max(54px,calc(8*var(--s)));margin-bottom:calc(.8*var(--s))}
+.role-card b{font-size:max(1.3rem,calc(3.2*var(--s)))}
+.role-card small{font-size:max(.9rem,calc(1.8*var(--s)))}
+.go{width:max(38px,calc(4.2*var(--s)));height:max(38px,calc(4.2*var(--s)));margin-top:calc(1.2*var(--s))}
+.back{margin-top:calc(2.5*var(--s));padding:calc(1.2*var(--s)) calc(2.8*var(--s));font-size:max(.9rem,calc(1.6*var(--s)))}
+.spark-stage{width:max(140px,calc(30*var(--s)));margin-bottom:calc(1*var(--s))}
+.soon{font-size:min(calc(10*var(--s)),12vw)}
+.bar{margin-top:calc(2.5*var(--s))}
+.soon-sub{font-size:max(1rem,calc(2.4*var(--s)));margin-top:calc(1.6*var(--s))}
+@media(max-width:560px){.roles{grid-template-columns:1fr}}
+
+.brand-mark{display:block;margin-bottom:calc(2*var(--s))}
+.brand-mark svg{width:100%;height:100%;overflow:visible;display:block}
+.brand-mark.big{width:calc(13*var(--s));height:calc(13*var(--s))}
+.brand-mark.sm{width:calc(9*var(--s));height:calc(9*var(--s))}
+
+/* ===== MOBILE FIT FIXES ===== */
+html{overflow-x:hidden;width:100%;-webkit-text-size-adjust:100%}
+body{width:100%;max-width:100vw;overflow-x:hidden;position:relative}
+.liquid-blob{position:fixed}
+.theme-controller{max-width:calc(100vw - 24px);top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
+.toggle-action-btn{white-space:nowrap;padding:9px 16px;font-size:12px}
+.interface-panel{width:100%;min-width:0}
+.brand-headline,.editorial-subtext,.role-title,.role-sub,.soon{overflow-wrap:anywhere}
+.wrapper{width:100%;min-width:0}
+@media(max-width:700px){
+  body{padding:14px;padding-top:58px}
+  .interface-panel{padding:26px 22px;border-radius:26px}
+  .brand-mark.big{width:84px;height:84px}
+  .brand-mark.sm{width:68px;height:68px}
+  .brand-headline{font-size:min(15vw,3.6rem)}
+  .editorial-subtext{font-size:1.05rem}
+  .chips{gap:8px}
+  .chips span{padding:8px 14px;font-size:.9rem}
+  .cta{width:100%;justify-content:center}
+  .role-title{font-size:min(11vw,2.8rem)}
+  .role-card{padding:22px 16px}
+}
+
+.brand-mark{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.brand-mark.pop{animation:logoPop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes logoPop{0%{transform:scale(.8) rotate(-12deg)}60%{transform:scale(1.15) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
+
+.install-btn{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:60;display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;color:#fff;font-weight:700;font-size:12px;white-space:nowrap;padding:9px 16px;border-radius:50px;background:linear-gradient(135deg,var(--grad-a),var(--grad-b));box-shadow:0 6px 18px rgba(234,88,12,.35);animation:instPulse 2.4s ease-in-out infinite}
+.install-btn[hidden]{display:none!important}
+.install-btn svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+@keyframes instPulse{0%,100%{box-shadow:0 6px 18px rgba(234,88,12,.3)}50%{box-shadow:0 8px 28px rgba(234,88,12,.6)}}
+.ios-help{position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.ios-help[hidden]{display:none!important}
+.ios-card{background:#fff;border-radius:24px;padding:24px;max-width:420px;width:100%;color:#1e293b;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.ios-card h3{font-size:1.25rem;margin-bottom:10px}
+.ios-card p{color:#475569;line-height:1.55;margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ios-card p svg{width:22px;height:22px;fill:none;stroke:#ea580c;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ios-card button{margin-top:12px;width:100%;border:none;background:#1e293b;color:#fff;padding:12px;border-radius:14px;font-weight:700;font-size:1rem;cursor:pointer}
+
+.top-left{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:60;display:flex;gap:8px;align-items:center}
+.top-left .install-btn{position:static;top:auto;left:auto}
+.refresh-btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;color:#fff;background:var(--toggle-btn-bg);font-weight:700;font-size:12px;white-space:nowrap;padding:9px 16px;border-radius:50px;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.refresh-btn svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.refresh-btn.spin svg{animation:spinR .8s linear infinite}
+@keyframes spinR{to{transform:rotate(360deg)}}
+@media(max-width:520px){.refresh-btn span{display:none}.refresh-btn{padding:9px 11px}}
+.ios-card p b{color:#1e293b}
+.install-btn.wait{opacity:.7;pointer-events:none}
+
+/* ===== AUTH ===== */
+.cta-stack{display:flex;flex-direction:column;align-items:flex-start}
+.cta-stack .have{margin-top:calc(2.2*var(--s));font-size:max(.9rem,calc(1.8*var(--s)));color:var(--text-muted);font-weight:600}
+.cta-stack .cta-login{margin-top:calc(1*var(--s))}
+@media(max-width:700px){.cta-stack{align-items:stretch}}
+.auth-wrap{max-width:460px;margin:0 auto;text-align:center}
+.auth-wrap .roles{text-align:center}
+.auth-logo{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,var(--grad-a),var(--grad-b));box-shadow:0 10px 24px rgba(234,88,12,.3);margin-bottom:18px}
+.auth-logo svg{width:28px;height:28px;fill:#fff}
+.auth-logo{background:none!important;box-shadow:none!important;width:76px;height:76px}.auth-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.brand-mark img{width:100%;height:100%;object-fit:contain;display:block}
+.auth-wrap .role-title{font-size:clamp(2rem,6vw,3rem);margin-bottom:6px}
+.auth-wrap .role-sub{font-size:1.05rem;margin-bottom:22px}
+.auth-card{background:rgba(255,255,255,.92);border:1.5px solid var(--card-border);border-radius:24px;padding:26px;box-shadow:0 14px 40px rgba(15,23,42,.06)}
+.g-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:13px 18px;border-radius:14px;border:1.5px solid #e2e8f0;background:#fff;color:#1e293b;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.g-btn:hover{border-color:var(--text-accent);transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.08)}
+.g-btn svg{width:22px;height:22px}
+.g-btn.busy{opacity:.6;pointer-events:none}
+.sid-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:13px 18px;min-height:48px;border-radius:14px;border:1.5px solid #e2e8f0;background:#fff;color:#1e293b!important;font-weight:700;font-size:1rem;text-decoration:none;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.04);box-sizing:border-box;transition:transform .15s,box-shadow .15s,border-color .15s}
+.sid-btn:hover{border-color:var(--text-accent);transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.08)}.sid-btn svg{width:22px;height:22px;flex:none;color:#ea580c}.sid-btn:focus-visible{outline:3px solid var(--text-accent);outline-offset:3px}
+.sid-or{display:flex;align-items:center;gap:12px;margin:16px 0;color:#94a3b8;font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.6px}.sid-or:before,.sid-or:after{content:"";flex:1;height:1px;background:#e2e8f0}
+.or{display:flex;align-items:center;gap:12px;margin:20px 0;color:#94a3b8;font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.or:before,.or:after{content:"";flex:1;height:1px;background:#e2e8f0}
+.af{display:block;font-weight:700;font-size:.85rem;color:#334155;margin-bottom:14px;text-align:left}
+.af input{display:block;width:100%;margin-top:6px;padding:13px 15px;border:1.5px solid #e2e8f0;border-radius:13px;font-size:1rem;background:#fff;color:#1e293b;outline:none;font-family:inherit;font-weight:500}
+.af input:focus{border-color:var(--text-accent);box-shadow:0 0 0 4px rgba(234,88,12,.12)}
+[data-theme="deep-blue"] .af input:focus{box-shadow:0 0 0 4px rgba(29,78,216,.12)}
+.pwbox{position:relative;display:block}
+.pwbox input{padding-right:70px}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-35%);border:none;background:none;color:var(--text-accent);font-weight:700;font-size:.82rem;cursor:pointer;padding:8px}
+.arow{display:flex;justify-content:space-between;align-items:center;font-size:.88rem;margin:-2px 0 14px;gap:10px;flex-wrap:wrap}
+.arow a,.aswitch a{color:var(--text-accent);font-weight:700;text-decoration:none}
+.arow a:hover,.aswitch a:hover{text-decoration:underline}
+.chk{display:flex;align-items:center;gap:8px;color:#475569;font-weight:600;cursor:pointer}
+.chk input{width:17px;height:17px;accent-color:var(--text-accent)}
+.amsg{display:none;margin-bottom:14px;padding:11px 14px;border-radius:12px;font-size:.9rem;font-weight:600;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;text-align:left}
+.amsg.show{display:block}.amsg.ok{background:#f0fdf4;color:#15803d;border-color:#bbf7d0}
+.cta.full{width:100%;justify-content:center;margin-top:4px;padding:calc(1.5*var(--s)) calc(3*var(--s))}
+.cta.full[disabled]{opacity:.7;pointer-events:none}
+.aswitch{text-align:center;margin-top:18px;color:#475569;font-size:.92rem}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f1f5f9;padding:5px;border-radius:14px;margin-bottom:18px}
+.seg button{border:none;background:none;padding:10px;border-radius:10px;font-weight:700;color:#475569;cursor:pointer;font-size:.95rem}
+.seg button.on{background:#fff;color:var(--text-accent);box-shadow:0 3px 10px rgba(0,0,0,.08)}
+#screen-pick .roles{margin-bottom:16px}
+.uhint{display:block;margin-top:6px;font-weight:600;font-size:.8rem;min-height:1em;color:#64748b}
+.portal-badge{display:inline-block;margin:0 0 14px;padding:6px 16px;border-radius:99px;background:rgba(249,115,22,.12);border:1px solid var(--card-border);color:var(--text-accent);font-weight:800;font-size:.9rem}
+.back-link{display:inline-block;text-decoration:none}
+.cta-stack .have a{color:var(--text-accent);text-decoration:underline}
+.auth-card input:not([type=checkbox]){min-height:46px;font-size:16px}
+.auth-card .cta,.auth-card .g-btn{min-height:48px}
+.auth-card a:focus-visible,.back:focus-visible,.cta:focus-visible,.g-btn:focus-visible,.role-card:focus-visible{outline:3px solid var(--text-accent);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+<script>window.__bip=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;});</script>
+<style>#gOv{position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,#ea580c,#f97316);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:inherit}
+#gOv.on{display:flex}#gOv .sp{width:54px;height:54px;border:5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:gspin .9s linear infinite;margin-bottom:18px}
+@keyframes gspin{to{transform:rotate(360deg)}}#gOv b{font-size:19px}#gOv p{margin:8px 0 0;opacity:.9;font-size:14px}#gOv button{margin-top:22px;background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:10px;padding:10px 20px;font-size:14px}</style>
+</head>
+<body>
+<div id="gOv"><div class="sp"></div><b id="gOvT">Signing you in…</b><p id="gOvP">Please wait</p><button type="button" id="gOvC">Cancel</button></div>
+
+<div class="top-left">
+  <button class="install-btn" id="installBtn" aria-label="Install app on home screen"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5"/><path d="M5 21h14"/></svg><span>Install App</span></button>
+  <button class="refresh-btn" id="refreshBtn" aria-label="Refresh app completely"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Refresh</span></button>
+</div>
+<div class="ios-help" id="iosHelp" hidden><div class="ios-card"><h3>Install Spark Konnect</h3>
+<div id="helpBody"></div>
+<button onclick="document.getElementById('iosHelp').hidden=true">Got it</button></div></div>
+<div class="floaters"><svg class="floater" viewBox="0 0 24 24" style="left:6%;width:26px;animation-delay:-0s;animation-duration:14s"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg><svg class="floater" viewBox="0 0 24 24" style="left:18%;width:18px;animation-delay:-3s;animation-duration:11s"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg><svg class="floater" viewBox="0 0 24 24" style="left:32%;width:30px;animation-delay:-6s;animation-duration:17s"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg><svg class="floater" viewBox="0 0 24 24" style="left:55%;width:20px;animation-delay:-1s;animation-duration:12s"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg><svg class="floater" viewBox="0 0 24 24" style="left:70%;width:28px;animation-delay:-4s;animation-duration:15s"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg><svg class="floater" viewBox="0 0 24 24" style="left:84%;width:18px;animation-delay:-7s;animation-duration:10s"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg><svg class="floater" viewBox="0 0 24 24" style="left:94%;width:24px;animation-delay:-2s;animation-duration:13s"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+<div id="strike">
+  <div class="flash"></div>
+  <svg class="bigbolt" viewBox="0 0 24 24" preserveAspectRatio="xMidYMax meet">
+    <defs><linearGradient id="bigG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--grad-a)"/><stop offset="1" style="stop-color:var(--grad-b)"/></linearGradient></defs>
+    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="url(#bigG)" stroke="#fff" stroke-width=".25" stroke-linejoin="round"/>
+  </svg>
+  <svg class="impact" viewBox="-50 -50 100 100"><circle class="ir" r="12"/><circle class="ir i2" r="12"/>
+    <g class="rays"><line x1="0" y1="-16" x2="0" y2="-34" transform="rotate(0)"/><line x1="0" y1="-16" x2="0" y2="-34" transform="rotate(30)"/><line x1="0" y1="-16" x2="0" y2="-34" transform="rotate(60)"/><line x1="0" y1="-16" x2="0" y2="-34" transform="rotate(90)"/><line x1="0" y1="-16" x2="0" y2="-34" transform="rotate(120)"/><line x1="0" y1="-16" x2="0" y2="-34" transform="rotate(150)"/><line x1="0" y1="-16" x2="0" y2="-34" transform="rotate(180)"/><line x1="0" y1="-16" x2="0" y2="-34" transform="rotate(210)"/><line x1="0" y1="-16" x2="0" y2="-34" transform="rotate(240)"/><line x1="0" y1="-16" x2="0" y2="-34" transform="rotate(270)"/><line x1="0" y1="-16" x2="0" y2="-34" transform="rotate(300)"/><line x1="0" y1="-16" x2="0" y2="-34" transform="rotate(330)"/></g>
+  </svg>
+</div>
+<div class="liquid-blob blob-alpha"></div>
+<div class="liquid-blob blob-beta"></div>
+
+<div class="wrapper">
+  <div class="theme-controller">
+    <button class="toggle-action-btn" onclick="switchSystemTheme()"><span id="themeBtnText">Deep Blue</span></button>
+  </div>
+
+  <main class="interface-panel">
+
+    <!-- Screen 1: Home -->
+    <section class="screen active" id="screen-home">
+      <svg class="net" viewBox="0 0 260 260" aria-hidden="true">
+        <defs><linearGradient id="nG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--grad-a)"/><stop offset="1" style="stop-color:var(--grad-b)"/></linearGradient></defs>
+        <circle class="nring" cx="130" cy="130" r="110"/>
+        <circle class="nring n2" cx="130" cy="130" r="82"/>
+        <g class="nl"><path d="M40 60L130 130"/><path d="M220 70L130 130"/><path d="M50 210L130 130"/><path d="M215 205L130 130"/></g>
+        <circle class="pdot" r="4"><animateMotion dur="2.4s" repeatCount="indefinite" path="M40 60L130 130"/></circle>
+        <circle class="pdot" r="4"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M220 70L130 130"/></circle>
+        <circle class="pdot" r="4"><animateMotion dur="2.8s" begin="-.6s" repeatCount="indefinite" path="M130 130L50 210"/></circle>
+        <circle class="pdot" r="4"><animateMotion dur="2.8s" begin="-2s" repeatCount="indefinite" path="M130 130L215 205"/></circle>
+        <g class="nnode"><circle cx="40" cy="60" r="24"/><g transform="translate(26,46) scale(1.17)" class="ni"><path d="M22 9L12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></g></g>
+        <g class="nnode d2"><circle cx="220" cy="70" r="24"/><g transform="translate(206,56) scale(1.17)" class="ni"><path d="M3 21V10l6 4v-4l6 4V6h3l1 0v15z"/><path d="M3 21h18"/><path d="M8 17h1M12 17h1M16 17h1"/></g></g>
+        <g class="nnode d3"><circle cx="50" cy="210" r="17"/><g transform="translate(40,200) scale(.83)" class="ni"><path d="M22 9L12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></g></g>
+        <g class="nnode d4"><circle cx="215" cy="205" r="17"/><g transform="translate(205,195) scale(.83)" class="ni"><path d="M3 21V10l6 4v-4l6 4V6h3l1 0v15z"/><path d="M3 21h18"/><path d="M8 17h1M12 17h1M16 17h1"/></g></g>
+        <circle class="hub" cx="130" cy="130" r="36"/>
+        <image href="/icons/logo.png" x="97" y="97" width="66" height="66"/>
+      </svg>
+      <div class="brand-mark big" onclick="switchSystemTheme()" title="Tap to change color"><img src="/icons/logo.png" alt="Spark Konnect"></div>
+      <h1 class="brand-headline">SPARK<br><span class="grad-text">KONNECT</span></h1>
+      <div class="asymmetric-divider"></div>
+      <p class="editorial-subtext">
+        Connecting university students with industries directly from day one.
+        <span class="emphasis-text">Systematically targeting and reducing unemployment.</span>
+      </p>
+      <div class="chips">
+        <span><svg viewBox="0 0 24 24"><path d="M22 9L12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></svg>Students</span>
+        <span><svg viewBox="0 0 24 24"><path d="M3 21V10l6 4v-4l6 4V6h3l1 0v15z"/><path d="M3 21h18"/><path d="M8 17h1M12 17h1M16 17h1"/></svg>Industries</span>
+        <span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Real Jobs</span>
+      </div>
+      <div class="cta-stack">
+        <button class="cta" onclick="show('screen-role')"><span>Get Started</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <p class="have">Already have an account?</p>
+        <button class="cta cta-login" onclick="openLogin()"><span>Login</span><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg></button>
+        <p class="have"><a href="/website">Learn more about Spark Konnect</a></p>
+      </div>
+    </section>
+
+    <!-- Screen 2: Role -->
+    <section class="screen" id="screen-role">
+      <div class="brand-mark sm" onclick="switchSystemTheme()" title="Tap to change color"><img src="/icons/logo.png" alt="Spark Konnect"></div>
+      <h2 class="role-title">Who are <span class="grad-text">you?</span></h2>
+      <p class="role-sub">Choose your role and we will spark the right connections.</p>
+      <div class="roles">
+        <div class="role-card" onclick="chooseRole('student')">
+          <svg class="role-svg" viewBox="0 0 24 24"><path d="M22 9L12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></svg>
+          <b>Student</b><small>Find internships, projects and your first job.</small>
+          <i class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i>
+        </div>
+        <div class="role-card" onclick="chooseRole('industry')">
+          <svg class="role-svg" viewBox="0 0 24 24"><path d="M3 21V10l6 4v-4l6 4V6h3l1 0v15z"/><path d="M3 21h18"/><path d="M8 17h1M12 17h1M16 17h1"/></svg>
+          <b>Industry</b><small>Discover and hire fresh university talent.</small>
+          <i class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i>
+        </div>
+      </div>
+      <button class="back" onclick="show('screen-home')">&larr; Back</button>
+    </section>
+
+    <!-- Screen: Login -->
+    <section class="screen" id="screen-login">
+      <div class="auth-wrap">
+        <span class="auth-logo"><img src="/icons/logo.png" alt="Spark Konnect"></span>
+        <h2 class="role-title">Welcome <span class="grad-text">back</span></h2>
+        <p class="role-sub">Sign in to your Spark Konnect account.</p>
+        <div class="auth-card">
+          <a class="sid-btn" href="/sparkID/?from=app#verify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>Login with Spark ID</span></a><div class="sid-or"><span>or</span></div>
+          <button type="button" class="g-btn" id="googleBtn"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3A12 12 0 1 1 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7A20 20 0 1 0 44 24c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8A12 12 0 0 1 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7A20 20 0 0 0 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2A12 12 0 0 1 12.7 28l-6.5 5A20 20 0 0 0 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3a12 12 0 0 1-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>Continue with Google</span></button>
+          <div class="or"><span>or sign in with email / username</span></div>
+          <form id="loginForm" novalidate>
+            <label class="af">Email or username<input type="text" id="lEmail" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="you@example.com or your username" required></label>
+            <label class="af">Password<span class="pwbox"><input type="password" id="lPass" autocomplete="current-password" placeholder="Your password" required><button type="button" class="eye" data-eye="lPass" aria-label="Show password">Show</button></span></label>
+            <div class="arow"><label class="chk"><input type="checkbox" id="lRem" checked> Keep me signed in</label><a href="#" onclick="openForgot();return false">Forgot password?</a></div>
+            <div class="amsg" id="lMsg" role="alert"></div>
+            <div id="tsL" style="margin:10px 0"></div>
+            <button class="cta full" type="submit" id="lBtn"><span>Sign in</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </form>
+          <p class="aswitch" id="goSignup">New to Spark Konnect? <a href="#" onclick="openSignup('student');return false">Create an account</a></p>
+        </div>
+        <button class="back" id="loginBack" onclick="show('screen-home')">&larr; Back</button>
+      </div>
+    </section>
+
+    <!-- Screen: Sign up -->
+    <section class="screen" id="screen-signup">
+      <div class="auth-wrap">
+        <span class="auth-logo"><img src="/icons/logo.png" alt="Spark Konnect"></span>
+        <h2 class="role-title">Create your <span class="grad-text">account</span></h2>
+        <p class="role-sub">Join in under a minute.</p>
+        <div class="auth-card">
+          <a class="sid-btn" href="/sparkID/?from=app#verify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>Login with Spark ID</span></a><div class="sid-or"><span>or</span></div>
+          <div class="seg"><button type="button" data-r="student" class="on">Student</button><button type="button" data-r="industry">Industry</button></div>
+          <form id="signupForm" novalidate>
+            <label class="af"><span id="sName">Full name</span><input id="sNameIn" autocomplete="name" required></label>
+            <label class="af">Email address<input type="email" id="sEmail" autocomplete="email" required></label>
+            <div class="af"><span>Profile picture *</span><div style="display:flex;gap:12px;align-items:center"><span id="sPh" style="width:64px;height:64px;border-radius:50%;background:#fde4d3;color:#ea580c;display:grid;place-items:center;font-size:1.6rem;overflow:hidden;flex:none">📷</span><input type="file" id="sPhoto" accept="image/*" style="flex:1"></div></div>
+            <label class="af">Username<input id="sUser" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="e.g. ali.khan" required><small id="sUserHint" class="uhint"></small></label>
+            <label class="af">Password<span class="pwbox"><input type="password" id="sPass" autocomplete="new-password" placeholder="At least 8 characters" required><button type="button" class="eye" data-eye="sPass" aria-label="Show password">Show</button></span></label>
+            <div id="sExtra"></div>
+            <div class="amsg" id="sMsg" role="alert"></div>
+            <div id="tsS" style="margin:10px 0"></div>
+            <button class="cta full" type="submit" id="sBtn"><span>Create account</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </form>
+          <div class="or"><span>or</span></div>
+          <button type="button" class="g-btn" id="googleBtn2"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3A12 12 0 1 1 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7A20 20 0 1 0 44 24c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8A12 12 0 0 1 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7A20 20 0 0 0 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2A12 12 0 0 1 12.7 28l-6.5 5A20 20 0 0 0 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3a12 12 0 0 1-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>Sign up with Google</span></button>
+          <p class="aswitch">Already registered? <a href="#" onclick="openLogin();return false">Sign in</a></p>
+        </div>
+        <button class="back" id="signupBack" onclick="show('screen-role')">&larr; Back</button>
+      </div>
+    </section>
+
+    <!-- Screen: Google first-time role pick -->
+    <section class="screen" id="screen-pick">
+      <div class="auth-wrap">
+        <span class="auth-logo"><img src="/icons/logo.png" alt="Spark Konnect"></span>
+        <h2 class="role-title">One last <span class="grad-text">step</span></h2>
+        <p class="role-sub" id="pickSub">Tell us who you are to finish setting up.</p>
+        <label class="af" style="max-width:360px;margin:0 auto 18px">Choose a username<input id="pUser" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="e.g. ali.khan"><small id="pUserHint" class="uhint"></small></label>
+        <div class="roles">
+          <div class="role-card" onclick="finishPick('student')"><svg class="role-svg" viewBox="0 0 24 24"><path d="M22 9L12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></svg><b>Student</b></div>
+          <div class="role-card" onclick="finishPick('industry')"><svg class="role-svg" viewBox="0 0 24 24"><path d="M3 21V10l6 4v-4l6 4V6h3l1 0v15z"/><path d="M3 21h18"/><path d="M8 17h1M12 17h1M16 17h1"/></svg><b>Industry</b></div>
+        </div>
+        <div class="amsg" id="pMsg" role="alert"></div>
+        <button class="back" onclick="cancelPick()">&larr; Cancel</button>
+      </div>
+    </section>
+
+    <!-- Screen: Forgot password -->
+    <section class="screen" id="screen-forgot">
+      <div class="auth-wrap">
+        <span class="auth-logo"><img src="/icons/logo.png" alt="Spark Konnect"></span>
+        <h2 class="role-title">Reset <span class="grad-text">password</span></h2>
+        <p class="role-sub" id="fSub">We will email you a 6-digit code.</p>
+        <div class="auth-card">
+          <form id="fForm1" novalidate>
+            <label class="af">Email or username<input type="text" id="fEmail" autocomplete="username" autocapitalize="none" required></label>
+            <div class="amsg" id="fMsg1" role="alert"></div>
+            <button class="cta full" type="submit"><span>Send code</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </form>
+          <form id="fForm2" novalidate style="display:none">
+            <label class="af">6-digit code<input id="fCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required></label>
+            <label class="af">New password<span class="pwbox"><input type="password" id="fPass" autocomplete="new-password" placeholder="At least 8 characters" required><button type="button" class="eye" data-eye="fPass" aria-label="Show password">Show</button></span></label>
+            <div class="amsg" id="fMsg2" role="alert"></div>
+            <button class="cta full" type="submit"><span>Update password</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </form>
+        </div>
+        <button class="back" onclick="openLogin()">&larr; Back to sign in</button>
+      </div>
+    </section>
+
+    <!-- Screen 3: Loading / Coming Soon -->
+    <section class="screen loader" id="screen-loading">
+      <div class="spark-stage">
+        <svg viewBox="0 0 200 200">
+          <defs>
+            <linearGradient id="boltGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" style="stop-color:var(--grad-a)"/>
+              <stop offset="1" style="stop-color:var(--grad-b)"/>
+            </linearGradient>
+            <radialGradient id="glowGrad">
+              <stop offset="0" style="stop-color:var(--grad-a);stop-opacity:.45"/>
+              <stop offset="1" style="stop-color:var(--grad-a);stop-opacity:0"/>
+            </radialGradient>
+          </defs>
+          <circle class="glow" cx="100" cy="100" r="95" fill="url(#glowGrad)"/>
+          <circle class="ring r1" cx="100" cy="100" r="86"/>
+          <circle class="ring r2" cx="100" cy="100" r="70"/>
+          <circle class="pt" cx="40" cy="150" r="2.5" style="animation-delay:0s"/><circle class="pt" cx="160" cy="140" r="3" style="animation-delay:0.6s"/><circle class="pt" cx="70" cy="170" r="2" style="animation-delay:1.2s"/><circle class="pt" cx="135" cy="165" r="2.5" style="animation-delay:1.8s"/><circle class="pt" cx="30" cy="100" r="2" style="animation-delay:2.4s"/><circle class="pt" cx="172" cy="95" r="2.5" style="animation-delay:0.9s"/><circle class="pt" cx="100" cy="180" r="3" style="animation-delay:1.5s"/><circle class="pt" cx="55" cy="60" r="2" style="animation-delay:2.1s"/>
+          <image href="/icons/logo.png" x="52" y="52" width="96" height="96"/>
+        </svg>
+      </div>
+      <h2 class="soon">COMING<br><span>SOOOON</span></h2>
+      <div class="bar"><i></i></div>
+      <p class="soon-sub"><span id="soonSub">Something sparky is on the way.</span><b class="dots"><u>.</u><u>.</u><u>.</u></b></p>
+      <button class="back" onclick="show('screen-home')">&larr; Back to start</button>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* share links like /@username show a public profile (Cloudflare Pages serves index.html for unknown paths) */
+if(/^\/@[^\/]+\/?$/.test(location.pathname)){
+  fetch('/profile.html',{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){document.open();document.write(h);document.close()}).catch(function(){location.replace('/')});
+}
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="shared/firebase-config.js"></script>
+<script src="shared/core.js"></script><script src="shared/sparkbar.js"></script>
+<script src="shared/cvkit.js"></script>
+<script src="shared/guesthelp.js"></script>
+<script>
+function switchSystemTheme(){
+  document.querySelectorAll('.brand-mark').forEach(m=>{m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')});
+  const b=document.body,t=document.getElementById('themeBtnText');
+  if(b.getAttribute('data-theme')==='deep-blue'){b.removeAttribute('data-theme');t.innerText='Deep Blue'}
+  else{b.setAttribute('data-theme','deep-blue');t.innerText='Orange'}
+}
+function playStrike(){const e=document.getElementById('strike');e.classList.remove('play');void e.offsetWidth;e.classList.add('play')}
+window.addEventListener('load',playStrike);
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='screen-home')playStrike();
+}
+function chooseRole(role){openSignup(role)}
+
+
+/* ===== AUTH FLOWS ===== */
+var $=function(i){return document.getElementById(i)};
+var pendingG=null,signupRole='student';
+function msg(id,t,ok){var e=$(id);e.textContent=t||'';e.className='amsg'+(t?' show':'')+(ok?' ok':'')}
+function busy(btn,on,label){btn.disabled=on;btn.firstElementChild.textContent=on?'Please wait…':label}
+function goDash(u){location.href=SK.homeFor(u.role)}
+function applyMethods(){
+  var m=SK.db.config.methods;
+  $('goSignup').style.display=m.signup?'':'none';
+  $('googleBtn2').style.display=m.signup&&m.google?'':'none';
+  $('googleBtn').style.display=m.google?'':'none';
+  document.querySelector('#screen-login .or').style.display=m.google?'':'none';
+  if(!SK.fbOn&&SK.db.config.google.clientId&&m.google)loadGIS().catch(function(){});
+  if(typeof tsInit==='function')tsInit();
+}
+function openLogin(){var u=SK.me();if(u){goDash(u);return}msg('lMsg','');applyMethods();show('screen-login')}
+function openSignup(role){
+  if(!SK.db.config.methods.signup){msg('lMsg','New sign-ups are currently closed.');show('screen-login');return}
+  setRole(role||'student');msg('sMsg','');applyMethods();show('screen-signup')
+}
+function openForgot(){msg('fMsg1','');msg('fMsg2','');$('fForm1').style.display='';$('fForm2').style.display='none';$('fSub').textContent=SK.fbOn?'We will email you a secure reset link.':'We will email you a 6-digit code.';$('fEmail').value=$('lEmail').value;show('screen-forgot')}
+function drawExtra(){var f=CVK.FIELDS[signupRole]||[];var old={};document.querySelectorAll('#sExtra [name]').forEach(function(e){old[e.name]=e.value});$('sExtra').innerHTML='<p style="margin:14px 0 4px;font-weight:800">Your details <small style="font-weight:500;color:#64748b">(all fields marked * are required)</small></p>'+f.map(function(x){return CVK.fieldHtml(x,old[x[0]]||'','sx_')}).join('')}
+var sPhotoData='';
+function setRole(r){signupRole=r;document.querySelectorAll('.seg button').forEach(function(b){b.classList.toggle('on',b.dataset.r===r)});$('sName').textContent=r==='industry'?'Company name':'Full name';drawExtra()}
+document.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){setRole(b.dataset.r)}});
+document.querySelectorAll('[data-eye]').forEach(function(b){b.onclick=function(){var i=$(b.dataset.eye),h=i.type==='password';i.type=h?'text':'password';b.textContent=h?'Hide':'Show'}});
+
+/* email + password — role (student / industry / admin) is detected from the account itself */
+$('loginForm').onsubmit=function(e){
+  e.preventDefault();msg('lMsg','');var b=$('lBtn');busy(b,true,'Sign in');
+  tsGate('L','lMsg').then(function(ok){
+    if(!ok){busy(b,false,'Sign in');return}
+    SK.login($('lEmail').value,$('lPass').value,$('lRem').checked).then(function(r){
+      if(r.error){busy(b,false,'Sign in');tsReset('L');return msg('lMsg',r.error)}
+      goDash(r.user);
+    });
+  });
+};
+/* live "is this username free?" check */
+function watchUser(inId,hintId){
+  var t,inp=$(inId),h=$(hintId);
+  inp.oninput=function(){
+    var v=inp.value.trim().toLowerCase();clearTimeout(t);
+    if(!v){h.textContent='';return}
+    h.style.color='#64748b';h.textContent='Checking…';
+    t=setTimeout(function(){SK.checkUsername(v).then(function(r){
+      if(inp.value.trim().toLowerCase()!==v)return;
+      h.style.color=r.ok?'#15803d':'#b91c1c';h.textContent=r.ok?'✓ @'+v+' is available':r.msg;
+    })},350);
+  };
+}
+$('sPhoto').onchange=function(){var f=this.files[0];if(!f)return;CVK.photoToData(f).then(function(d){sPhotoData=d;$('sPh').innerHTML='<img src="'+d+'" style="width:100%;height:100%;object-fit:cover">'},function(e){msg('sMsg',e.message)})};
+watchUser('sUser','sUserHint');watchUser('pUser','pUserHint');
+$('signupForm').onsubmit=function(e){
+  e.preventDefault();msg('sMsg','');var b=$('sBtn');busy(b,true,'Create account');
+  var ex=CVK.readFields(signupRole,$('sExtra'),'sx_');
+  if(!sPhotoData){busy(b,false,'Create account');return msg('sMsg','Please add your profile picture.')}
+  if(ex.missing.length){busy(b,false,'Create account');return msg('sMsg','Please fill in: '+ex.missing.join(', ')+'.')}
+  tsGate('S','sMsg').then(function(ok){if(!ok){busy(b,false,'Create account');return}
+  SK.createUser({name:$('sNameIn').value,email:$('sEmail').value,username:$('sUser').value,password:$('sPass').value,role:signupRole,avatar:sPhotoData,profile:ex.data}).then(function(r){
+    if(r.error){busy(b,false,'Create account');return msg('sMsg',r.error)}
+    if(r.verify){busy(b,false,'Create account');$('lEmail').value=r.user.email;$('lPass').value='';show('screen-login');return msg('lMsg','Almost done! We sent a verification link to '+r.user.email+'. Open it to activate your account, then sign in here. Check spam too.',true)}
+    SK.startSession(r.user.id,true);
+    var c=SK.db.config.emailLogin;
+    if(c.sendWelcome&&SK.mailReady('emailLogin'))SK.sendMail('emailLogin',r.user.email,{to_name:r.user.name,subject:'Welcome to Spark Konnect',message:'Your account is ready. Sign in any time with this email address or your username @'+r.user.username+'.'}).catch(function(){});
+    goDash(r.user);
+  });
+  });
+};
+
+/* ===== Cloudflare Turnstile (bot check) – key is set by the admin ===== */
+var TS={L:null,S:null,loading:false};
+function tsKey(){var sc=SK.db.config.security||{};return sc.turnstileOn?(sc.turnstileKey||'').trim():''}
+function tsInit(){
+  var key=tsKey();if(!key)return;
+  function draw(){['L','S'].forEach(function(w){if(TS[w]===null&&window.turnstile&&$('ts'+w)){try{TS[w]=turnstile.render('#ts'+w,{sitekey:key,theme:'light'})}catch(e){}}})}
+  if(window.turnstile)return draw();
+  if(TS.loading)return;TS.loading=true;
+  var sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.async=true;sc.onload=draw;document.head.appendChild(sc);
+}
+function tsGate(w,mid){
+  if(!tsKey())return Promise.resolve(true);
+  tsInit();
+  var tok=(window.turnstile&&TS[w]!==null)?turnstile.getResponse(TS[w]):'';
+  if(!tok){msg(mid,'Please complete the security check first.');return Promise.resolve(false)}
+  return fetch('/api/turnstile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:tok})}).then(function(r){
+    if(r.status===404||r.status>=500)return true; /* server part not set up yet: do not lock everyone out */
+    return r.json().then(function(j){if(!j.ok){try{turnstile.reset(TS[w])}catch(e){}msg(mid,'Security check failed. Please try again.');return false}return true});
+  }).catch(function(){return true});
+}
+function tsReset(w){try{if(TS[w]!==null)turnstile.reset(TS[w])}catch(e){}}
+
+/* Google */
+function loadGIS(){return new Promise(function(res,rej){
+  if(window.google&&google.accounts&&google.accounts.oauth2)return res();
+  var ex=document.getElementById('gis');if(ex){ex.addEventListener('load',res);return}
+  var s=document.createElement('script');s.id='gis';s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=res;s.onerror=function(){rej(new Error('Could not reach Google. Check your connection.'))};document.head.appendChild(s)})}
+function showPick(p){
+  pendingG=p;msg('pMsg','');$('pickSub').textContent=(p.provider==='sparkid'?'Spark ID verified for ':'Signed in as ')+p.email+'. Choose a username and who you are to complete your account.';
+  var pu=$('pUser');pu.value=(p.email.split('@')[0]||'').toLowerCase().replace(/[^a-z0-9._]/g,'').slice(0,20);if(pu.value)pu.oninput();
+  show('screen-pick');
+}
+function cancelPick(){pendingG=null;SK.cancelPending();show('screen-login')}
+var gTok=0;
+function gOv(on,t,p){$('gOv').classList.toggle('on',!!on);if(t)$('gOvT').textContent=t;if(p)$('gOvP').textContent=p}
+function googleAuth(fromSignup){
+  var errId=fromSignup?'sMsg':'lMsg';
+  if(SK.fbOn){
+    var tok=++gTok;
+    gOv(true,'Continue with Google','Finish signing in with Google in the browser window, then come back here.');
+    $('gOvC').onclick=function(){gTok++;gOv(false)};
+    return SK.googleSignIn().then(function(r){
+      if(tok!==gTok)return; /* cancelled */
+      if(r.error){gOv(false);return msg(errId,r.error)}
+      gOv(true,'Signing you in…','Loading your account');
+      if(r.user)return goDash(r.user);
+      gOv(false);
+      if(!SK.db.config.methods.signup){SK.cancelPending();return msg(errId,'New sign-ups are currently closed.')}
+      showPick(r.pending);
+    });
+  }
+  var cid=SK.db.config.google.clientId;
+  if(!cid)return msg(errId,'Google sign-in is not set up yet. The admin can add the Google Client ID in Admin → API Settings.');
+  loadGIS().then(function(){
+    var tc=google.accounts.oauth2.initTokenClient({client_id:cid,scope:'openid email profile',callback:function(r){
+      if(!r||r.error)return msg(errId,'Google sign-in was cancelled or blocked.');
+      fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+r.access_token}}).then(function(x){return x.json()}).then(function(p){
+        if(!p.email||p.email_verified===false)return msg(errId,'Your Google email could not be verified.');
+        var u=SK.findUser(p.email);
+        if(u){
+          if(u.status==='suspended')return msg(errId,'This account has been suspended. Please contact support.');
+          if(!u.avatar&&p.picture){u.avatar=p.picture;SK.save()}
+          SK.startSession(u.id,true);SK.log('Signed in with Google ('+u.role+')',u.email);goDash(u);
+        }else{
+          if(!SK.db.config.methods.signup)return msg(errId,'New sign-ups are currently closed.');
+          showPick({email:p.email,name:p.name,picture:p.picture});
+        }
+      }).catch(function(){msg(errId,'Google sign-in failed. Please try again.')});
+    },error_callback:function(){msg(errId,'The Google pop-up was closed or blocked.')}});
+    tc.requestAccessToken();
+  }).catch(function(e){msg(errId,e.message)});
+}
+$('googleBtn').onclick=function(){tsGate('L','lMsg').then(function(ok){if(ok){googleAuth(false);tsReset('L')}})};
+$('googleBtn2').onclick=function(){tsGate('S','sMsg').then(function(ok){if(ok){googleAuth(true);tsReset('S')}})};
+function finishPick(role){
+  if(!pendingG)return show('screen-login');
+  SK.createUser({name:pendingG.name||pendingG.email.split('@')[0],email:pendingG.email,username:$('pUser').value,role:role,provider:pendingG.provider||'google',avatar:pendingG.picture||''}).then(function(r){
+    if(r.error)return msg('pMsg',r.error);
+    SK.startSession(r.user.id,true);pendingG=null;goDash(r.user);
+  });
+}
+
+/* Login with Spark ID hand-off (from /sparkID/?from=app): sign in with the verified e-mail, open the dashboard, or finish setup for new users */
+(function(){
+  var raw=null;try{raw=sessionStorage.getItem('sk_sid_login')}catch(e){}
+  if(!raw)return;try{sessionStorage.removeItem('sk_sid_login')}catch(e){}
+  var d=null;try{d=JSON.parse(raw)}catch(e){}if(!d||!d.token)return;
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  window.addEventListener('load',function(){SK.ready.then(function(){
+    if(!SK.fbOn){openLogin();return msg('lMsg','Spark ID sign-in needs an internet connection.')}
+    gOv(true,'Signing you in…','Spark ID verified. Loading your dashboard');
+    SK.sparkIdSignIn(d.token,d.email,d.name).then(function(r){
+      if(r.error){gOv(false);openLogin();return msg('lMsg',r.error)}
+      if(r.user){SK.startSession(r.user.id,true);return goDash(r.user)}
+      gOv(false);
+      if(!SK.db.config.methods.signup){SK.cancelPending();openLogin();return msg('lMsg','New sign-ups are currently closed.')}
+      showPick(r.pending);
+    });
+  })});
+})();
+SK.ready.then(function(){tsInit()});
+/* connection status pill on the login screen */
+(function(){
+  var m=$('lMsg');if(!m)return;
+  var d=document.createElement('div');d.style.cssText='margin:10px 0 0;font-size:.78rem;font-weight:700;display:inline-block;padding:6px 12px;border-radius:99px';
+  SK.fbStatus().then(function(r){
+    d.textContent=r.ok?'● Connected':'● '+r.text;
+    d.style.background=r.ok?'#dcfce7':'#fee2e2';d.style.color=r.ok?'#166534':'#b91c1c';
+    if(!r.ok){d.title=r.why;var w=document.createElement('div');w.style.cssText='font-size:.72rem;color:#64748b;margin-top:6px;font-weight:500';w.textContent=r.why;m.parentNode.insertBefore(w,m.nextSibling)}
+    m.parentNode.insertBefore(d,m.nextSibling);
+  });
+})();
+
+/* Forgot password */
+$('fForm1').onsubmit=function(e){
+  e.preventDefault();msg('fMsg1','');var em=$('fEmail').value.trim();
+  if(!em)return msg('fMsg1','Please enter your email or username.');
+  msg('fMsg1','Sending…',true);
+  SK.requestReset(em).then(function(r){
+    msg('fMsg1','');$('fForm1').style.display='none';
+    if(r&&r.link){$('fSub').textContent='If that account exists, a password reset link has been emailed to it. Open the link, set a new password, then sign in here. Check spam too.';return}
+    $('fForm2').style.display='';$('fSub').textContent='If that account exists, a code is on its way. Check your inbox and spam.';msg('fMsg2','');
+  }).catch(function(err){msg('fMsg1',err.message||'Could not send the email. Try again later.')});
+};
+$('fForm2').onsubmit=function(e){
+  e.preventDefault();msg('fMsg2','');
+  var r=SK.confirmReset($('fEmail').value,$('fCode').value,$('fPass').value);
+  if(r.error)return msg('fMsg2',r.error);
+  $('lEmail').value=$('fEmail').value;$('lPass').value='';show('screen-login');msg('lMsg','Password updated. You can sign in now.',true);
+};
+/* ===== Portal mode: /student, /industry, /admin open the sign-in screen with the role preselected ===== */
+var PORTAL=(function(){var m=/[?&]portal=(student|industry|admin)(?:&|$)/.exec(location.search);return m?m[1]:''})();
+var PNAME={student:'Student',industry:'Industry',admin:'Admin'};
+(function(){
+  if(!PORTAL)return;
+  var _os=openSignup;
+  openSignup=function(role){_os(PORTAL==='admin'?'student':PORTAL);document.querySelectorAll('.seg button').forEach(function(b){b.style.display=b.dataset.r===PORTAL?'':'none'})};
+  function apply(){
+    var n=PNAME[PORTAL];document.title=n+' Portal \u00b7 Spark Konnect';
+    var h=document.querySelector('#screen-login .role-title');h.innerHTML='<span class="grad-text">'+n+'</span> Portal';
+    document.querySelector('#screen-login .role-sub').textContent=PORTAL==='admin'?'Authorised administrators only. Sign in to continue.':'Sign in to your '+n.toLowerCase()+' account.';
+    if(!document.getElementById('portalBadge')){var b=document.createElement('p');b.id='portalBadge';b.className='portal-badge';b.textContent='Signing in as: '+n;h.parentNode.insertBefore(b,h)}
+    var back=document.getElementById('loginBack');back.outerHTML='<a class="back back-link" id="loginBack" href="/website">&larr; Back to Spark Konnect</a>';
+    var sb=document.getElementById('signupBack');sb.onclick=function(){openLogin()};
+    if(PORTAL==='admin')document.getElementById('goSignup').style.setProperty('display','none','important');
+    else document.querySelector('#goSignup a').setAttribute('onclick',"openSignup('"+PORTAL+"');return false");
+  }
+  var _am=applyMethods;applyMethods=function(){_am();if(PORTAL==='admin')document.getElementById('goSignup').style.setProperty('display','none','important')};
+  window.addEventListener('load',function(){SK.ready.then(function(){
+    var u=SK.me();if(u&&location.hash!=='#stay'){goDash(u);return}
+    apply();try{history.replaceState(null,'','/'+PORTAL)}catch(e){}openLogin();
+  })});
+})();
+/* already signed in? go straight to the dashboard instead of showing the start page */
+if(!PORTAL&&location.hash!=='#login'&&location.hash!=='#stay'){window.addEventListener('load',function(){SK.ready.then(function(){var u=SK.me();if(u)goDash(u)})})}
+if(!PORTAL&&location.hash==='#login'){history.replaceState(null,'',location.pathname);window.addEventListener('load',function(){SK.ready.then(function(){var u=SK.me();if(u)goDash(u);else openLogin()})})}
+
+/* ===== Install app + Refresh app ===== */
+(function(){
+  var btn=document.getElementById('installBtn'),rb=document.getElementById('refreshBtn'),deferred=window.__bip||null;
+  var share='<svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>';
+  function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true}
+  function ios(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+  function flag(){try{return localStorage.getItem('sk_installed')==='1'}catch(e){return false}}
+  function setFlag(){try{localStorage.setItem('sk_installed','1')}catch(e){}}
+  function hide(){btn.hidden=true}
+  function showHelp(){
+    var ua=navigator.userAgent,h;
+    var ff=/firefox|fxios/i.test(ua),chromium=/chrome|chromium|crios|edg/i.test(ua),mobile=/android|iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    if(ios()){
+      h='<p>1. Tap the Share button '+share+'</p><p>2. Choose <b>Add to Home Screen</b></p><p>3. Tap <b>Add</b></p>';
+    }else if(mobile){
+      h='<p>1. Open the browser menu (<b>&#8942;</b>)</p><p>2. Choose <b>Install app</b> or <b>Add to Home screen</b></p><p>3. Tap <b>Install</b></p>';
+    }else if(ff){
+      h='<p>Firefox on laptops cannot install apps.</p><p>Please open this page in <b>Chrome</b> or <b>Edge</b> and press Install App again.</p>';
+    }else if(!chromium){
+      h='<p>1. In the menu bar choose <b>File</b></p><p>2. Click <b>Add to Dock</b></p>';
+    }else{
+      h='<p>1. Click the <b>install icon</b> at the right end of the address bar</p><p>2. Or open the menu (<b>&#8942;</b>) and choose <b>Install Spark Konnect</b></p><p>3. Click <b>Install</b></p>';
+    }
+    document.getElementById('helpBody').innerHTML=h;
+    document.getElementById('iosHelp').hidden=false;
+  }
+  if(standalone()||flag()){hide()}
+  try{if(navigator.getInstalledRelatedApps){navigator.getInstalledRelatedApps().then(function(a){if(a&&a.length){hide()}}).catch(function(){})}}catch(e){}
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;window.__bip=e});
+  function doInstall(){
+    var d=deferred;deferred=null;window.__bip=null;
+    d.prompt();
+    d.userChoice.then(function(c){if(c&&c.outcome==='accepted'){setFlag();hide()}});
+  }
+  function filesOk(){
+    return Promise.all([fetch('manifest.webmanifest',{cache:'no-store'}),fetch('sw.js',{cache:'no-store'})])
+      .then(function(r){return r.every(function(x){return x.ok})}).catch(function(){return false});
+  }
+  btn.addEventListener('click',function(){
+    if(!deferred&&window.__bip)deferred=window.__bip;
+    if(deferred){doInstall();return}
+    btn.classList.add('wait');
+    setTimeout(function(){
+      btn.classList.remove('wait');
+      if(!deferred&&window.__bip)deferred=window.__bip;
+      if(deferred){doInstall();return}
+      filesOk().then(function(ok){
+        if(!ok&&!ios()){
+          document.getElementById('helpBody').innerHTML='<p>The app install files are not on this site yet.</p><p>Upload <b>manifest.webmanifest</b>, <b>sw.js</b> and the <b>icons</b> folder next to index.html, then press <b>Refresh</b>.</p>';
+          document.getElementById('iosHelp').hidden=false;
+        }else{showHelp()}
+      });
+    },1200);
+  });
+  window.addEventListener('appinstalled',function(){deferred=null;setFlag();hide()});
+  // clean cache-bust param from URL
+  try{if(/[?&]r=\d+/.test(location.search)){history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
+  rb.addEventListener('click',function(){
+    rb.classList.add('spin');
+    var jobs=[];
+    try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}}catch(e){}
+    try{if(window.caches&&caches.keys){jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}}catch(e){}
+    Promise.all(jobs).catch(function(){}).then(function(){location.replace(location.pathname+'?r='+Date.now()+location.hash)});
+  });
+  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+})();
+</script>
+</body>
+</html>
